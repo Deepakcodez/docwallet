@@ -40,6 +40,7 @@ Kept intentionally small:
 | `expo-image` | Memory-efficient thumbnails and previews |
 | `expo-image-picker` | Gallery and camera imports |
 | `expo-sharing` | System share sheet |
+| `@expo/ui` | Native modal bottom sheet and native folder menu |
 | `react-native-safe-area-context`, `react-native-screens` | Navigation essentials |
 
 No MMKV, no AsyncStorage, no document-picker package, no icon or animation

@@ -1,3 +1,4 @@
+import { MenuView } from '@expo/ui/community/menu';
 import { Alert, StyleSheet, Text, View } from 'react-native';
 import type { DocFolder } from '../lib/store';
 import { C, folderColor } from '../theme';
@@ -34,13 +35,21 @@ export function FolderCard({
       <View style={styles.topRow}>
         <FolderTile color={color} />
         {onDelete ? (
-          <Tap
-            onPress={confirmDelete}
-            hitSlop={12}
-            style={styles.menuButton}
-            accessibilityLabel={`Delete ${folder.name}`}>
-            <Text style={styles.menu}>⋯</Text>
-          </Tap>
+          <MenuView
+            colorScheme="dark"
+            actions={[
+              { id: 'open', title: 'Open folder' },
+              { id: 'delete', title: 'Delete folder', attributes: { destructive: true } },
+            ]}
+            onPressAction={(event) => {
+              const action = event.nativeEvent.event;
+              if (action === 'open') onOpen(folder.id);
+              if (action === 'delete') confirmDelete();
+            }}>
+            <View style={styles.menuButton} accessibilityLabel={`Options for ${folder.name}`}>
+              <Text style={styles.menu}>⋯</Text>
+            </View>
+          </MenuView>
         ) : null}
       </View>
 
@@ -73,8 +82,8 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   menuButton: {
-    paddingHorizontal: 6,
-    paddingVertical: 2,
+    paddingHorizontal: 12,
+    paddingVertical: 6,
     borderRadius: 999,
     overflow: 'hidden',
   },

@@ -1,40 +1,68 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { BottomSheet, Button, Column, Text } from '@expo/ui';
+import { useState } from 'react';
+import { StyleSheet, Text as RNText, View } from 'react-native';
 import { C } from '../theme';
 import { useWallet } from '../wallet/wallet-context';
 import { Tap } from './tap';
 
-/** Gallery, camera and file-explorer import buttons. Imports land in `folderId`. */
+/**
+ * One “Add documents” pill that opens the platform's native modal bottom
+ * sheet (Jetpack Compose on Android, SwiftUI on iOS) with the import sources.
+ * The sheet content is made of native @expo/ui primitives.
+ */
 export function AddButtons({ folderId }: { folderId: string }) {
   const wallet = useWallet();
+  const [open, setOpen] = useState(false);
+
+  const close = () => setOpen(false);
+  const choose = (action: () => void) => {
+    close();
+    action();
+  };
+
   return (
     <View style={styles.wrap}>
       <Tap
-        onPress={() => wallet.addFromGallery(folderId)}
+        onPress={() => setOpen(true)}
         disabled={wallet.busy}
         rippleColor="rgba(0, 0, 0, 0.18)"
-        style={[styles.button, styles.primary]}>
-        <Text style={styles.primaryText} numberOfLines={1}>
-          {wallet.busy ? 'Saving…' : '+  From gallery'}
-        </Text>
+        style={styles.button}>
+        <RNText style={styles.buttonText} numberOfLines={1}>
+          {wallet.busy ? 'Saving…' : '+  Add documents'}
+        </RNText>
       </Tap>
-      <View style={styles.row}>
-        <Tap
-          onPress={() => wallet.addFromCamera(folderId)}
-          disabled={wallet.busy}
-          style={[styles.button, styles.secondary]}>
-          <Text style={styles.secondaryText} numberOfLines={1}>
-            Camera
+
+      <BottomSheet
+        isPresented={open}
+        onDismiss={close}
+        containerColor={C.card}
+        contentColor={C.text}
+        contentPadding={{ top: 8, bottom: 16, left: 18, right: 18 }}>
+        <Column spacing={10}>
+          <Text textStyle={{ color: C.text, fontSize: 20, fontWeight: '800' }}>
+            Add documents
           </Text>
-        </Tap>
-        <Tap
-          onPress={() => wallet.addFromFiles(folderId)}
-          disabled={wallet.busy}
-          style={[styles.button, styles.secondary]}>
-          <Text style={styles.secondaryText} numberOfLines={1}>
-            Browse files
+          <Text textStyle={{ color: C.muted, fontSize: 13 }}>
+            A private copy is saved on this device.
           </Text>
-        </Tap>
-      </View>
+          <Button
+            label="Photo or video"
+            variant="outlined"
+            onPress={() => choose(() => wallet.addFromGallery(folderId))}
+          />
+          <Button
+            label="Camera"
+            variant="outlined"
+            onPress={() => choose(() => wallet.addFromCamera(folderId))}
+          />
+          <Button
+            label="Browse files"
+            variant="outlined"
+            onPress={() => choose(() => wallet.addFromFiles(folderId))}
+          />
+          <Button label="Cancel" variant="text" onPress={close} />
+        </Column>
+      </BottomSheet>
     </View>
   );
 }
@@ -42,35 +70,17 @@ export function AddButtons({ folderId }: { folderId: string }) {
 const styles = StyleSheet.create({
   wrap: {
     marginTop: 14,
-    gap: 10,
-  },
-  row: {
-    flexDirection: 'row',
-    gap: 10,
   },
   button: {
-    flex: 1,
     alignItems: 'center',
     paddingVertical: 14,
     borderRadius: 999,
+    backgroundColor: C.accent,
     overflow: 'hidden',
   },
-  primary: {
-    backgroundColor: C.accent,
-  },
-  primaryText: {
+  buttonText: {
     color: C.accentText,
     fontSize: 15,
     fontWeight: '700',
-  },
-  secondary: {
-    backgroundColor: C.card,
-    borderWidth: 1,
-    borderColor: C.border,
-  },
-  secondaryText: {
-    color: C.text,
-    fontSize: 15,
-    fontWeight: '600',
   },
 });
