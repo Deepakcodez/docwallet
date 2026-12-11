@@ -1,27 +1,53 @@
+import { useEffect, useState } from 'react'
 import { ScrollView, ScrollViewContent, Text, View, useSafeAreaInsets } from 'nitro-ui-renderer'
-import { useNavigation } from 'nitro-ui-navigation'
-import { FALLBACK_FOLDER_ID, formatSize } from '../lib/store'
+import { FALLBACK_FOLDER_ID, formatSize, type DocItem } from '../lib/store'
 import { ALL, C, folderColor } from '../theme'
 import { useWallet } from '../wallet/WalletContext'
-import type { Routes, WalletNavigation } from '../navigation/types'
-import { DocGrid } from '../components/DocCard'
+import { DocGrid, DocSkeletonGrid } from '../components/DocCard'
 import { AddButtons, EmptyState, FolderTile, TapView } from '../components/primitives'
 
-/** Documents inside one folder (or every document for `ALL`), as a card grid. */
-export function FolderScreen({ route }: { route: { params: Routes['Folder'] } }) {
+/**
+ * Documents inside one folder (or every document for `ALL`), as a card grid.
+ *
+ * This is a NORMAL view inside Home, not a stack screen: Home swaps it in by
+ * state, so opening a folder is instant. While the real cards mount (each
+ * thumbnail reads + decodes its whole file — see lib/thumbs.ts), a skeleton
+ * grid is shown so the folder never feels stuck on first open.
+ *
+ * Why local files still take a moment on first open: there is no network —
+ * the delay is mounting N cards whose ImageLoaders each read the full file
+ * as base64, decode it in JS, then decode the full-resolution image natively,
+ * all at once. Later opens hit the loader cache.
+ */
+export function FolderView({
+  folderId,
+  onBack,
+  onOpenDoc,
+}: {
+  folderId: string
+  onBack: () => void
+  onOpenDoc: (doc: DocItem) => void
+}) {
   const wallet = useWallet()
-  const navigation = useNavigation<WalletNavigation>()
   const insets = useSafeAreaInsets()
-  const folderId = route.params.folderId
   const isAll = folderId === ALL
   const folder = wallet.folders.find((f) => f.id === folderId)
   const stats = isAll ? { count: wallet.docs.length, size: wallet.totalSize } : wallet.statsOf(folderId)
   const docsInFolder = isAll ? wallet.docs : wallet.docs.filter((d) => d.folderId === folderId)
 
+  // Show the skeleton for at least one beat so the (already-mounted) cards'
+  // thumbnail decodes don't block the folder appearing.
+  const [ready, setReady] = useState(false)
+  useEffect(() => {
+    setReady(false)
+    const timer = setTimeout(() => setReady(true), 300)
+    return () => clearTimeout(timer)
+  }, [folderId])
+
   return (
     <View layout={{ flex: 1 }} style={{ background: C.bg }}>
       <View layout={{ paddingTop: insets.top + 16, paddingHorizontal: 16, paddingBottom: 12 }}>
-        <TapView onTap={() => navigation.goBack()} layout={{ paddingVertical: 6 }}>
+        <TapView onTap={onBack} layout={{ paddingVertical: 6 }}>
           <Text color={C.accent} fontSize={16} fontWeight="semibold" iosRenderer="core-text" numberOfLines={1}>‹  My Documents</Text>
         </TapView>
         <View layout={{ flexDirection: 'row', alignItems: 'center', marginTop: 8 }}>
@@ -43,7 +69,7 @@ export function FolderScreen({ route }: { route: { params: Routes['Folder'] } })
           <TapView
             onTap={() => {
               wallet.deleteFolderById(folder.id)
-              navigation.goBack()
+              onBack()
             }}
             layout={{ paddingVertical: 10 }}
           >
@@ -55,16 +81,12 @@ export function FolderScreen({ route }: { route: { params: Routes['Folder'] } })
       </View>
       <ScrollView layout={{ flex: 1 }} contentInsetAdjustmentBehavior="never">
         <ScrollViewContent layout={{ paddingHorizontal: 16, paddingTop: 4, paddingBottom: insets.bottom + 24 }}>
-          {!wallet.loaded ? (
-            <Text color={C.muted} fontSize={15} iosRenderer="core-text" numberOfLines={1}>Opening your wallet…</Text>
+          {!wallet.loaded || !ready ? (
+            <DocSkeletonGrid count={docsInFolder.length} />
           ) : docsInFolder.length === 0 ? (
             <EmptyState searching={false} />
           ) : (
-            <DocGrid
-              docs={docsInFolder}
-              folderNameOf={wallet.folderNameOf}
-              onOpen={(doc) => navigation.push('Detail', { docId: doc.id })}
-            />
+            <DocGrid docs={docsInFolder} folderNameOf={wallet.folderNameOf} onOpen={onOpenDoc} />
           )}
         </ScrollViewContent>
       </ScrollView>

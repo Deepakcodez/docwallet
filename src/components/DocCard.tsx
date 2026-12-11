@@ -45,6 +45,42 @@ export function DocCard({
   )
 }
 
+function DocCardSkeleton({ left }: { left: boolean }) {
+  return (
+    <View
+      layout={{ flex: 1, padding: 10, marginBottom: 14, marginRight: left ? 7 : 0, marginLeft: left ? 0 : 7, borderWidth: 1 }}
+      style={{ background: C.card, borderColor: C.border, cornerRadius: 18 }}
+    >
+      <View layout={{ height: 118, overflow: 'hidden' }} style={{ background: C.cardAlt, cornerRadius: 12 }} />
+      <View layout={{ height: 15, marginTop: 12, marginRight: 24, overflow: 'hidden' }} style={{ background: C.cardAlt, cornerRadius: 7 }} />
+      <View layout={{ height: 12, marginTop: 8, marginRight: 48, overflow: 'hidden' }} style={{ background: C.cardAlt, cornerRadius: 6 }} />
+      <View layout={{ height: 12, marginTop: 6, marginRight: 16, overflow: 'hidden' }} style={{ background: C.cardAlt, cornerRadius: 6 }} />
+    </View>
+  )
+}
+
+/**
+ * Placeholder grid shown instantly when a folder opens, while the real
+ * cards (and their full-file thumbnail decodes) mount a beat later.
+ */
+export function DocSkeletonGrid({ count }: { count: number }) {
+  const shown = Math.min(Math.max(count, 2), 6)
+  const rows: Array<Array<number>> = []
+  for (let i = 0; i < shown; i += 2) rows.push([i, i + 1].filter((n) => n < shown))
+  return (
+    <>
+      {rows.map((row) => (
+        <View key={row.join('-')} layout={{ flexDirection: 'row' }}>
+          {row.map((n, i) => (
+            <DocCardSkeleton key={n} left={i === 0} />
+          ))}
+          {row.length === 1 ? <View layout={{ flex: 1, marginLeft: 7 }} /> : null}
+        </View>
+      ))}
+    </>
+  )
+}
+
 /** Documents as a 2-column grid of large cards. */
 export function DocGrid({
   docs,

@@ -4,7 +4,6 @@ import { WalletProvider } from './wallet/WalletProvider'
 import { scaleDownBackTransition } from './navigation/transition'
 import type { Routes } from './navigation/types'
 import { HomeScreen } from './screens/HomeScreen'
-import { FolderScreen } from './screens/FolderScreen'
 import { DetailScreen } from './screens/DetailScreen'
 
 // DocWallet is a dark-theme app regardless of the system appearance.
@@ -35,7 +34,6 @@ export function App() {
           screenOptions={{ headerShown: false, androidBackTransition: scaleDownBackTransition }}
         >
           <Stack.Screen name="Home" component={HomeScreen} />
-          <Stack.Screen name="Folder" component={FolderScreen} />
           <Stack.Screen name="Detail" component={DetailScreen} />
         </Stack.Navigator>
       </NavigationContainer>

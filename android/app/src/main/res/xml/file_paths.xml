@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<paths>
+  <!-- DocWallet's private document copies, exposed only via content:// URIs
+       minted by DocShare's FileProvider for the share sheet. -->
+  <files-path name="docwallet" path="docwallet/" />
+</paths>

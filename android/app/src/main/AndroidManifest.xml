@@ -24,5 +24,16 @@
       android:authorities="${applicationId}.nitro-ui-media-picker.capture"
       android:exported="false"
       android:grantUriPermissions="true" />
+    <!-- DocShare: hands other apps read-only content:// access to a stored
+         document when the user shares it (never the raw file path). -->
+    <provider
+      android:name="androidx.core.content.FileProvider"
+      android:authorities="${applicationId}.docshare.fileprovider"
+      android:exported="false"
+      android:grantUriPermissions="true">
+      <meta-data
+        android:name="android.support.FILE_PROVIDER_PATHS"
+        android:resource="@xml/file_paths" />
+    </provider>
   </application>
 </manifest>

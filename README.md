@@ -36,16 +36,49 @@ it into its own `docwallet/` folder and indexes it. Files are app-private
 | `nitro-ui-media-picker` | System photo picker + camera (`pickMedia`, `captureMedia`); results are `file://` copies in cache. Native setup applied with `bunx nitro-ui-media-picker setup` |
 | `nitro-ui-file-system` | Copy/list/delete files in the app's Documents directory (`Paths.document`) |
 | `nitro-mmkv` | Official NitroUI local storage for the document/folder index |
+| `nitro-ui-share` | System share sheet — used on iOS, where it attaches the file URL. Its Android implementation sends `text/plain` only (verified in its Kotlin source), so Android file sharing uses the local module below |
+| `app-docshare` (local, `Modules/DocShare`) | Android file share via `EXTRA_STREAM` + FileProvider, and **Download** to `Download/DocWallet/` via MediaStore (document-picker export on iOS) |
+
+## Project structure
+
+```
+src/
+├── App.tsx               # root: WalletProvider + stack (Home, Detail)
+├── theme.ts              # dark palette + per-folder colours
+├── lib/
+│   ├── store.ts          # data layer: MMKV index + file copy/list/delete
+│   ├── thumbs.ts         # one ImageLoader per stored file
+│   └── share.ts          # Share (nitro-ui-share on iOS, DocShare on Android) + Download
+├── wallet/
+│   ├── WalletContext.tsx # shared wallet state + useWallet()
+│   └── WalletProvider.tsx# state, restore-on-launch, import/delete actions
+├── navigation/
+│   ├── types.ts          # stack routes: Home / Detail
+│   └── transition.ts     # Android back = scale-down, no fade
+├── components/
+│   ├── primitives.tsx    # TapView, FolderTile, StorageBar, AddButtons…
+│   ├── FolderCard.tsx    # large folder card (home grid)
+│   └── DocCard.tsx       # document card, DocGrid, DocSkeletonGrid
+└── screens/
+    ├── HomeScreen.tsx    # stack root: folders grid, search, create folder
+    ├── FolderView.tsx    # normal in-Home view (not a stack screen), skeleton on open
+    └── DetailScreen.tsx  # stack screen: preview, rename, move, delete
+```
 
 ### Navigation & back transition
 
-Screens live on a real native stack (`createStackNavigator`). Back — the
-in-app `‹`, Android system Back, and the Android 14+ predictive-back edge
-swipe — uses a custom interpolator (`src/navigation/transition.ts`): the
-outgoing screen **scales down to 88% with rounded corners over the previous
-screen, both fully opaque**. The SDK default (`defaultBackTransition`) was
-avoided because it fades the outgoing screen out and dims the incoming one,
-which reads as a fade-in instead of the Android scale-down.
+Only **Home** and **Detail** are on the native stack (`createStackNavigator`).
+The folder view is a normal view inside Home — opening a folder switches
+state instantly (no push transition) and shows skeleton cards while the
+documents' thumbnails load; Android Back then closes the folder via a
+dynamically-registered `onAndroidBackPress` handler. Detail pushes above
+Home from either view. Back from Detail — in-app `‹`, system Back, and the
+predictive-back swipe — uses a custom interpolator
+(`src/navigation/transition.ts`): the outgoing screen **scales down to 88%
+with rounded corners over the previous screen, both fully opaque**. The SDK
+default (`defaultBackTransition`) was avoided because it fades the outgoing
+screen out and dims the incoming one, which reads as a fade-in instead of
+the Android scale-down.
 
 ## Run
 

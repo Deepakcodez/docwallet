@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { ScrollView, ScrollViewContent, Text, TextInput, View, useSafeAreaInsets } from 'nitro-ui-renderer'
 import { useNavigation } from 'nitro-ui-navigation'
 import { FALLBACK_FOLDER_ID, formatSize, type DocFolder, type DocItem } from '../lib/store'
@@ -8,6 +8,7 @@ import type { WalletNavigation } from '../navigation/types'
 import { DocGrid } from '../components/DocCard'
 import { FolderCard } from '../components/FolderCard'
 import { AddButtons, EmptyState, FolderTile, StorageBar, TapView } from '../components/primitives'
+import { FolderView } from './FolderView'
 
 /** “My Documents”: search, create-folder, All Documents card, large folder grid. */
 export function HomeScreen() {
@@ -19,6 +20,19 @@ export function HomeScreen() {
   const [createNonce, setCreateNonce] = useState(0)
   const [folderDraft, setFolderDraft] = useState('')
   const [folderNotice, setFolderNotice] = useState<string | undefined>()
+  // The folder view is a normal view inside Home (instant state switch, no
+  // stack push). Detail still pushes onto the stack above Home, so Back from
+  // a document returns here with the folder still open.
+  const [openFolderId, setOpenFolderId] = useState<string | undefined>()
+
+  // While a folder is open, Android Back closes it instead of exiting the
+  // app. The handler is registered only then: present at the root, it would
+  // swallow Back entirely (native stack checks handler != null first).
+  useEffect(() => {
+    navigation.setOptions({
+      onAndroidBackPress: openFolderId ? () => setOpenFolderId(undefined) : undefined,
+    })
+  }, [navigation, openFolderId])
 
   const searching = query.trim().length > 0
   const searchResults = useMemo(() => {
@@ -30,7 +44,13 @@ export function HomeScreen() {
   }, [wallet.docs, query])
 
   const openDoc = (doc: DocItem) => navigation.push('Detail', { docId: doc.id })
-  const openFolder = (folderId: string) => navigation.push('Folder', { folderId })
+  const openFolder = (folderId: string) => setOpenFolderId(folderId)
+
+  if (openFolderId) {
+    return (
+      <FolderView folderId={openFolderId} onBack={() => setOpenFolderId(undefined)} onOpenDoc={openDoc} />
+    )
+  }
 
   const handleCreateFolder = () => {
     if (!wallet.createFolderByName(folderDraft)) {

@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Image, ScrollView, ScrollViewContent, Text, TextInput, View, useSafeAreaInsets } from 'nitro-ui-renderer'
 import { useNavigation } from 'nitro-ui-navigation'
 import { formatDate, formatSize } from '../lib/store'
+import { downloadDocument, shareDocument } from '../lib/share'
 import { loaderFor } from '../lib/thumbs'
 import { C } from '../theme'
 import { useWallet } from '../wallet/WalletContext'
@@ -15,6 +16,41 @@ export function DetailScreen({ route }: { route: { params: Routes['Detail'] } })
   const insets = useSafeAreaInsets()
   const doc = wallet.docs.find((d) => d.id === route.params.docId)
   const [draft, setDraft] = useState(doc?.title ?? '')
+  const [actionBusy, setActionBusy] = useState<string | undefined>()
+  const [actionMessage, setActionMessage] = useState<string | undefined>()
+  const [actionError, setActionError] = useState<string | undefined>()
+
+  const runShare = async () => {
+    if (!doc || actionBusy) return
+    setActionBusy('share')
+    setActionError(undefined)
+    setActionMessage(undefined)
+    try {
+      const status = await shareDocument(doc)
+      if (status === 'dismissed') setActionMessage('Share cancelled.')
+      else if (status === 'cancelled') setActionMessage('Save cancelled.')
+      // 'presented' (Android) / 'completed' (iOS): chooser already did its job.
+    } catch (e) {
+      setActionError(e instanceof Error ? e.message : 'Could not share this document.')
+    } finally {
+      setActionBusy(undefined)
+    }
+  }
+
+  const runDownload = async () => {
+    if (!doc || actionBusy) return
+    setActionBusy('download')
+    setActionError(undefined)
+    setActionMessage(undefined)
+    try {
+      const landed = await downloadDocument(doc)
+      setActionMessage(landed === 'cancelled' ? 'Save cancelled.' : 'Saved to downloads (DocWallet folder).')
+    } catch (e) {
+      setActionError(e instanceof Error ? e.message : 'Could not download this document.')
+    } finally {
+      setActionBusy(undefined)
+    }
+  }
 
   if (!doc) {
     return (
@@ -56,11 +92,38 @@ export function DetailScreen({ route }: { route: { params: Routes['Detail'] } })
       </View>
       <TapView
         onTap={() => wallet.renameDocById(doc.id, draft)}
-        layout={{ alignItems: 'center', paddingVertical: 12, marginBottom: 16 }}
+        layout={{ alignItems: 'center', paddingVertical: 12, marginBottom: 12 }}
         style={{ background: C.accent, cornerRadius: 14 }}
       >
         <Text color={C.accentText} fontSize={15} fontWeight="bold" iosRenderer="core-text" numberOfLines={1}>Save name</Text>
       </TapView>
+
+      <View layout={{ flexDirection: 'row', marginBottom: 6 }}>
+        <TapView
+          onTap={() => void runShare()}
+          layout={{ flex: 1, alignItems: 'center', paddingVertical: 12, marginRight: 6, borderWidth: 1 }}
+          style={{ background: C.card, borderColor: C.border, cornerRadius: 14 }}
+        >
+          <Text color={C.text} fontSize={15} fontWeight="semibold" iosRenderer="core-text" numberOfLines={1}>
+            {actionBusy === 'share' ? 'Sharing…' : 'Share'}
+          </Text>
+        </TapView>
+        <TapView
+          onTap={() => void runDownload()}
+          layout={{ flex: 1, alignItems: 'center', paddingVertical: 12, marginLeft: 6, borderWidth: 1 }}
+          style={{ background: C.card, borderColor: C.border, cornerRadius: 14 }}
+        >
+          <Text color={C.text} fontSize={15} fontWeight="semibold" iosRenderer="core-text" numberOfLines={1}>
+            {actionBusy === 'download' ? 'Saving…' : 'Download'}
+          </Text>
+        </TapView>
+      </View>
+      {actionError ? (
+        <Text color={C.danger} fontSize={13} layout={{ marginBottom: 10 }} numberOfLines={3}>{actionError}</Text>
+      ) : null}
+      {actionMessage ? (
+        <Text color={C.muted} fontSize={13} layout={{ marginBottom: 10 }} numberOfLines={2}>{actionMessage}</Text>
+      ) : null}
 
       <Text color={C.muted} fontSize={12} fontWeight="semibold" numberOfLines={1} iosRenderer="core-text">FOLDER</Text>
       <ScrollView layout={{ flex: 0, flexDirection: 'row', height: 38, marginTop: 8, marginBottom: 14 }} showsHorizontalScrollIndicator={false}>

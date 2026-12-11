@@ -1,17 +1,4 @@
 {
-  "name": "docwallet",
-  "private": true,
-  "type": "module",
-  "workspaces": [
-    "Modules/*"
-  ],
-  "scripts": {
-    "postinstall": "nitro-ui prepare",
-    "start": "nitro-ui start",
-    "ios": "nitro-ui ios",
-    "android": "nitro-ui android",
-    "typecheck": "tsc --noEmit"
-  },
   "dependencies": {
     "nitro-links": "0.6.0",
     "nitro-mmkv": "0.6.0",
@@ -22,7 +9,22 @@
     "nitro-ui-media-picker": "^0.1.0",
     "nitro-ui-navigation": "0.6.0",
     "nitro-ui-renderer": "0.6.0",
-    "react": "19.3.0"
+    "nitro-ui-share": "^0.1.1",
+    "react": "19.3.0",
+    "app-docshare": "workspace:*"
+  },
+  "workspaces": [
+    "Modules/*"
+  ],
+  "name": "docwallet",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "postinstall": "nitro-ui prepare",
+    "start": "nitro-ui start",
+    "ios": "nitro-ui ios",
+    "android": "nitro-ui android",
+    "typecheck": "tsc --noEmit"
   },
   "devDependencies": {
     "@types/react": "19.3.0",
