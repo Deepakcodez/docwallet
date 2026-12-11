@@ -1,33 +1,36 @@
 {
+  "name": "docwalletrn",
+  "version": "1.0.0",
+  "main": "expo-router/entry",
   "dependencies": {
-    "nitro-links": "0.6.0",
-    "nitro-mmkv": "0.6.0",
-    "nitro-ui-cli": "0.6.0",
-    "nitro-ui-core": "0.6.0",
-    "nitro-ui-file-system": "^0.1.0",
-    "nitro-ui-glass": "0.6.0",
-    "nitro-ui-media-picker": "^0.1.0",
-    "nitro-ui-navigation": "0.6.0",
-    "nitro-ui-renderer": "0.6.0",
-    "nitro-ui-share": "^0.1.1",
+    "expo": "~58.1.2",
+    "expo-constants": "~58.0.16",
+    "expo-file-system": "~58.0.17",
+    "expo-image": "~58.0.19",
+    "expo-image-picker": "~58.0.10",
+    "expo-linking": "~58.0.17",
+    "expo-router": "~58.0.35",
+    "expo-sharing": "~58.0.24",
+    "expo-splash-screen": "~58.0.15",
+    "expo-status-bar": "~58.0.6",
+    "expo-system-ui": "~58.0.7",
     "react": "19.3.0",
-    "app-docshare": "workspace:*"
-  },
-  "workspaces": [
-    "Modules/*"
-  ],
-  "name": "docwallet",
-  "private": true,
-  "type": "module",
-  "scripts": {
-    "postinstall": "nitro-ui prepare",
-    "start": "nitro-ui start",
-    "ios": "nitro-ui ios",
-    "android": "nitro-ui android",
-    "typecheck": "tsc --noEmit"
+    "react-native": "0.88.2",
+    "react-native-safe-area-context": "~5.11.1",
+    "react-native-screens": "~4.31.0"
   },
   "devDependencies": {
-    "@types/react": "19.3.0",
-    "typescript": "7.0.2"
-  }
+    "@types/react": "~19.3.0",
+    "eslint": "^9.0.0",
+    "eslint-config-expo": "~58.0.4",
+    "typescript": "~6.0.3"
+  },
+  "scripts": {
+    "start": "expo start",
+    "android": "expo run:android",
+    "ios": "expo run:ios",
+    "typecheck": "tsc --noEmit",
+    "lint": "expo lint"
+  },
+  "private": true
 }

@@ -1,3 +1,50 @@
 {
-  "name": "docwallet"
+  "expo": {
+    "name": "DocWallet",
+    "slug": "docwallet",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/images/icon.png",
+    "scheme": "docwallet",
+    "userInterfaceStyle": "dark",
+    "backgroundColor": "#0a0c10",
+    "ios": {
+      "icon": "./assets/expo.icon",
+      "bundleIdentifier": "com.docwallet.app",
+      "supportsTablet": true
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#0a0c10",
+        "foregroundImage": "./assets/images/android-icon-foreground.png",
+        "backgroundImage": "./assets/images/android-icon-background.png",
+        "monochromeImage": "./assets/images/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false,
+      "package": "com.docwallet.app"
+    },
+    "plugins": [
+      "expo-router",
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#0a0c10",
+          "image": "./assets/images/splash-icon.png",
+          "imageWidth": 76
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "DocWallet accesses your photos so it can keep private copies of your documents on this device.",
+          "cameraPermission": "DocWallet uses the camera so you can scan and add documents.",
+          "microphonePermission": false
+        }
+      ]
+    ],
+    "experiments": {
+      "typedRoutes": true,
+      "reactCompiler": true
+    }
+  }
 }
