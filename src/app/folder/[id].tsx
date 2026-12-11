@@ -2,7 +2,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { Alert, FlatList, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { AddButtons } from '@/components/add-buttons';
+import { AddFab } from '@/components/add-fab';
 import { DocCard } from '@/components/doc-card';
 import { EmptyState } from '@/components/empty-state';
 import { FolderTile } from '@/components/folder-tile';
@@ -80,8 +80,6 @@ export default function FolderScreen() {
           </Text>
         ) : null}
 
-        <AddButtons folderId={isAll ? FALLBACK_FOLDER_ID : id} />
-
         {!isAll && folder && folder.id !== FALLBACK_FOLDER_ID ? (
           <Tap onPress={confirmDeleteFolder} style={styles.deleteFolder}>
             <Text style={styles.deleteFolderText}>Delete folder · documents move to Other</Text>
@@ -92,7 +90,7 @@ export default function FolderScreen() {
       <FlatList
         data={docRows}
         keyExtractor={(row) => row.map((doc) => doc.id).join('-')}
-        contentContainerStyle={[styles.list, { paddingBottom: insets.bottom + 32 }]}
+        contentContainerStyle={[styles.list, { paddingBottom: insets.bottom + 110 }]}
         showsVerticalScrollIndicator={false}
         renderItem={({ item: row }) => (
           <View style={styles.column}>
@@ -109,6 +107,8 @@ export default function FolderScreen() {
         )}
         ListEmptyComponent={<EmptyState searching={false} />}
       />
+
+      <AddFab folderId={isAll ? FALLBACK_FOLDER_ID : id} />
     </SafeAreaView>
   );
 }

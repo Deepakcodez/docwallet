@@ -1,17 +1,19 @@
 import { BottomSheet, Button, Column, Text } from '@expo/ui';
 import { useState } from 'react';
-import { StyleSheet, Text as RNText, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { C } from '../theme';
 import { useWallet } from '../wallet/wallet-context';
-import { Tap } from './tap';
+import { Fab } from './fab';
 
 /**
- * One “Add documents” pill that opens the platform's native modal bottom
- * sheet (Jetpack Compose on Android, SwiftUI on iOS) with the import sources.
- * The sheet content is made of native @expo/ui primitives.
+ * Floating add button + the platform's native modal bottom sheet with the
+ * import sources. The FAB floats above the screen content; the sheet content
+ * is made of native @expo/ui primitives.
  */
-export function AddButtons({ folderId }: { folderId: string }) {
+export function AddFab({ folderId }: { folderId: string }) {
   const wallet = useWallet();
+  const insets = useSafeAreaInsets();
   const [open, setOpen] = useState(false);
 
   const close = () => setOpen(false);
@@ -21,16 +23,12 @@ export function AddButtons({ folderId }: { folderId: string }) {
   };
 
   return (
-    <View style={styles.wrap}>
-      <Tap
-        onPress={() => setOpen(true)}
-        disabled={wallet.busy}
-        rippleColor="rgba(0, 0, 0, 0.18)"
-        style={styles.button}>
-        <RNText style={styles.buttonText} numberOfLines={1}>
-          {wallet.busy ? 'Saving…' : '+  Add documents'}
-        </RNText>
-      </Tap>
+    <>
+      <View
+        pointerEvents="box-none"
+        style={[styles.anchor, { bottom: insets.bottom + 20 }]}>
+        <Fab onPress={() => setOpen(true)} disabled={wallet.busy} />
+      </View>
 
       <BottomSheet
         isPresented={open}
@@ -63,24 +61,13 @@ export function AddButtons({ folderId }: { folderId: string }) {
           <Button label="Cancel" variant="text" onPress={close} />
         </Column>
       </BottomSheet>
-    </View>
+    </>
   );
 }
 
 const styles = StyleSheet.create({
-  wrap: {
-    marginTop: 14,
-  },
-  button: {
-    alignItems: 'center',
-    paddingVertical: 14,
-    borderRadius: 999,
-    backgroundColor: C.accent,
-    overflow: 'hidden',
-  },
-  buttonText: {
-    color: C.accentText,
-    fontSize: 15,
-    fontWeight: '700',
+  anchor: {
+    position: 'absolute',
+    right: 20,
   },
 });

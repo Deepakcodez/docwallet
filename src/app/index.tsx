@@ -3,14 +3,13 @@ import { useMemo, useState } from 'react';
 import { ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { AddButtons } from '@/components/add-buttons';
+import { AddFab } from '@/components/add-fab';
 import { DocCard } from '@/components/doc-card';
 import { EmptyState } from '@/components/empty-state';
 import { FolderCard } from '@/components/folder-card';
-import { FolderTile } from '@/components/folder-tile';
 import { Tap } from '@/components/tap';
 import { pairRows } from '@/lib/pair-rows';
-import { FALLBACK_FOLDER_ID, formatSize } from '@/lib/store';
+import { FALLBACK_FOLDER_ID } from '@/lib/store';
 import { ALL, C } from '@/theme';
 import { useWallet } from '@/wallet/wallet-context';
 
@@ -36,7 +35,10 @@ export default function HomeScreen() {
     router.push({ pathname: '/folder/[id]', params: { id } });
   const openDoc = (id: string) => router.push({ pathname: '/doc/[id]', params: { id } });
 
-  const rows = pairRows(wallet.folders);
+  // “All documents” is a virtual folder rendered as the first card, with a
+  // slightly different surface shade instead of a separate full-width card.
+  const allFolder = { id: ALL, name: 'All documents', builtIn: true, createdAt: -1 };
+  const rows = pairRows([allFolder, ...wallet.folders]);
   const resultRows = pairRows(searchResults);
 
   const submitFolder = () => {
@@ -54,9 +56,7 @@ export default function HomeScreen() {
       <View style={styles.header}>
         <Text style={styles.title}>DocWallet</Text>
         <Text style={styles.subtitle} numberOfLines={1}>
-          {`${wallet.docs.length} ${wallet.docs.length === 1 ? 'document' : 'documents'} · ${formatSize(
-            wallet.totalSize,
-          )} stored on this device`}
+          {`${wallet.docs.length} ${wallet.docs.length === 1 ? 'document' : 'documents'} · stored on this device`}
         </Text>
 
         <View style={styles.searchBox}>
@@ -111,27 +111,16 @@ export default function HomeScreen() {
           )
         ) : (
           <>
-            <Tap onPress={() => openFolder(ALL)} style={styles.allCard}>
-              <FolderTile color={C.accent} />
-              <View style={styles.allBody}>
-                <Text style={styles.allTitle}>All documents</Text>
-                <Text style={styles.allMeta} numberOfLines={1}>
-                  {`${wallet.docs.length} ${wallet.docs.length === 1 ? 'item' : 'items'}`}
-                </Text>
-              </View>
-              <Text style={styles.chevron}>›</Text>
-            </Tap>
-
-            <AddButtons folderId={FALLBACK_FOLDER_ID} />
-
             <View style={styles.sectionHeader}>
               <Text style={styles.sectionTitle}>Folders</Text>
               <Tap
                 onPress={() => {
                   setCreating((value) => !value);
                   setNotice(undefined);
-                }}>
-                <Text style={styles.newFolder}>{creating ? 'Cancel' : '+ New folder'}</Text>
+                }}
+                style={{ backgroundColor: C.card, paddingHorizontal: 12, paddingVertical: 4, borderRadius: 15, alignItems: 'center', justifyContent: 'center' }}
+              >
+                <Text style={styles.newFolder}>{creating ? 'Cancel' : 'New folder'}</Text>
               </Tap>
             </View>
 
@@ -168,15 +157,19 @@ export default function HomeScreen() {
               {rows.map((row) => (
                 <View key={row.map((folder) => folder.id).join('-')} style={styles.folderRow}>
                   {row.map((folder) => {
-                    const stats = wallet.statsOf(folder.id);
+                    const isAll = folder.id === ALL;
+                    const count = isAll ? wallet.docs.length : wallet.statsOf(folder.id).count;
                     return (
                       <FolderCard
                         key={folder.id}
                         folder={folder}
-                        count={stats.count}
+                        count={count}
+                        shaded={isAll}
                         onOpen={openFolder}
                         onDelete={
-                          folder.id === FALLBACK_FOLDER_ID ? undefined : wallet.deleteFolderById
+                          isAll || folder.id === FALLBACK_FOLDER_ID
+                            ? undefined
+                            : wallet.deleteFolderById
                         }
                       />
                     );
@@ -188,6 +181,8 @@ export default function HomeScreen() {
           </>
         )}
       </ScrollView>
+
+      <AddFab folderId={FALLBACK_FOLDER_ID} />
     </SafeAreaView>
   );
 }
@@ -250,36 +245,7 @@ const styles = StyleSheet.create({
   content: {
     paddingHorizontal: 16,
     paddingTop: 12,
-    paddingBottom: 48,
-  },
-  allCard: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    padding: 16,
-    borderRadius: 20,
-    borderWidth: 1,
-    borderColor: C.border,
-    backgroundColor: C.card,
-    overflow: 'hidden',
-  },
-  allBody: {
-    flex: 1,
-    marginLeft: 14,
-  },
-  allTitle: {
-    color: C.text,
-    fontSize: 19,
-    fontWeight: '700',
-  },
-  allMeta: {
-    color: C.muted,
-    fontSize: 13,
-    marginTop: 3,
-  },
-  chevron: {
-    color: C.muted,
-    fontSize: 24,
-    marginLeft: 10,
+    paddingBottom: 120,
   },
   sectionHeader: {
     flexDirection: 'row',

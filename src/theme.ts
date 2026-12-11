@@ -5,7 +5,7 @@
 export const C = {
   bg: '#000000',
   card: '#2B2B2B',
-  cardAlt: '#1c2430',
+  cardAlt: '#3D3D3D',
   border: '#000000',
   track: '#1f2937',
   text: '#f3f6fa',
@@ -42,6 +42,7 @@ const CUSTOM_COLORS = [
 
 /** Stable colour per folder: known categories have fixed colours, custom ones hash. */
 export function folderColor(folder: { id: string; name: string }): string {
+  if (folder.id === ALL) return C.accent;
   const known = FOLDER_COLORS[folder.id];
   if (known) return known;
   let hash = 0;

@@ -1,3 +1,4 @@
+import { MenuView } from '@expo/ui/community/menu';
 import { Image } from 'expo-image';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
@@ -90,9 +91,18 @@ export default function DocDetailScreen() {
         contentContainerStyle={styles.content}
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}>
-        <Tap onPress={() => router.back()} style={styles.back}>
-          <Text style={styles.backText}>‹  Back</Text>
-        </Tap>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+          <Tap onPress={() => router.back()} style={{ height: 50, width: 50, borderRadius: 100 }}>
+            <View style={{ padding: 8, backgroundColor: C.card, width: 50, height: 50, alignItems: 'center', justifyContent: 'center', borderRadius: 100 }}>
+              <Image
+                source={require('../../../assets/images/back.png')}
+                style={{ height: 20, width: 20 }}
+                contentFit='contain'
+              />
+            </View>
+          </Tap>
+
+        </View>
 
         <Tap
           onPress={doc.kind === 'image' ? undefined : onPreview}
@@ -147,39 +157,44 @@ export default function DocDetailScreen() {
           </Tap>
         </View>
 
-        {error ? (
-          <Text style={styles.error} numberOfLines={3}>
-            {error}
-          </Text>
-        ) : null}
-        {message ? (
-          <Text style={styles.message} numberOfLines={2}>
-            {message}
-          </Text>
-        ) : null}
+        {
+          error ? (
+            <Text style={styles.error} numberOfLines={3}>
+              {error}
+            </Text>
+          ) : null
+        }
+        {
+          message ? (
+            <Text style={styles.message} numberOfLines={2}>
+              {message}
+            </Text>
+          ) : null
+        }
 
         <Text style={styles.label}>FOLDER</Text>
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={styles.chips}>
-          {wallet.folders.map((folder) => {
-            const selected = doc.folderId === folder.id;
-            return (
-              <Tap
-                key={folder.id}
-                onPress={() => wallet.moveDocById(doc.id, folder.id)}
-                rippleColor={selected ? 'rgba(0, 0, 0, 0.18)' : undefined}
-                style={[styles.chip, selected && styles.chipSelected]}>
-                <Text
-                  style={[styles.chipText, selected && styles.chipTextSelected]}
-                  numberOfLines={1}>
-                  {folder.name}
-                </Text>
-              </Tap>
-            );
-          })}
-        </ScrollView>
+        <MenuView
+          colorScheme="dark"
+          style={styles.moveToWrapper}
+          actions={wallet.folders.map((folder) => ({
+            id: folder.id,
+            title: folder.name,
+            state: folder.id === doc.folderId ? 'on' : 'off',
+          }))}
+          onPressAction={(event) => wallet.moveDocById(doc.id, event.nativeEvent.event)}>
+          <View style={styles.moveTo}>
+            <View style={styles.moveToIcon}>
+              <Text style={styles.moveToIconText}>📁</Text>
+            </View>
+            <View style={styles.moveToBody}>
+              <Text style={styles.moveToTitle}>Move to</Text>
+              <Text style={styles.moveToValue} numberOfLines={1}>
+                {wallet.folderNameOf(doc.folderId)}
+              </Text>
+            </View>
+            <Text style={styles.moveToChevron}>›</Text>
+          </View>
+        </MenuView>
 
         <Text style={styles.meta} numberOfLines={1}>
           {doc.width > 0 && doc.height > 0
@@ -196,8 +211,8 @@ export default function DocDetailScreen() {
         <Tap onPress={onDelete} style={styles.delete}>
           <Text style={styles.deleteText}>Delete copy</Text>
         </Tap>
-      </ScrollView>
-    </SafeAreaView>
+      </ScrollView >
+    </SafeAreaView >
   );
 }
 
@@ -312,30 +327,49 @@ const styles = StyleSheet.create({
     fontSize: 13,
     marginBottom: 10,
   },
-  chips: {
-    gap: 8,
-    paddingBottom: 16,
+  moveToWrapper: {
+    alignSelf: 'stretch',
+    marginBottom: 16,
   },
-  chip: {
-    paddingVertical: 8,
-    paddingHorizontal: 14,
-    borderRadius: 999,
+  moveTo: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    padding: 14,
+    borderRadius: 18,
     borderWidth: 1,
     borderColor: C.border,
     backgroundColor: C.card,
     overflow: 'hidden',
   },
-  chipSelected: {
-    backgroundColor: C.accent,
-    borderColor: C.accent,
+  moveToIcon: {
+    width: 36,
+    height: 36,
+    borderRadius: 12,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: C.cardAlt,
   },
-  chipText: {
+  moveToIconText: {
+    fontSize: 17,
+  },
+  moveToBody: {
+    flex: 1,
+    marginLeft: 12,
+  },
+  moveToTitle: {
     color: C.text,
-    fontSize: 13,
-    fontWeight: '600',
+    fontSize: 15,
+    fontWeight: '700',
   },
-  chipTextSelected: {
-    color: C.accentText,
+  moveToValue: {
+    color: C.muted,
+    fontSize: 12,
+    marginTop: 2,
+  },
+  moveToChevron: {
+    color: C.muted,
+    fontSize: 22,
+    marginLeft: 8,
   },
   meta: {
     color: C.muted,
@@ -352,13 +386,11 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingVertical: 13,
     borderRadius: 999,
-    borderWidth: 1,
-    borderColor: C.danger,
-    backgroundColor: C.card,
+    backgroundColor: C.danger,
     overflow: 'hidden',
   },
   deleteText: {
-    color: C.danger,
+    color: C.card,
     fontSize: 15,
     fontWeight: '600',
   },

@@ -9,11 +9,14 @@ import { Tap } from './tap';
 export function FolderCard({
   folder,
   count,
+  shaded,
   onOpen,
   onDelete,
 }: {
   folder: DocFolder;
   count: number;
+  /** Slightly different surface, used for the virtual “All documents” card. */
+  shaded?: boolean;
   onOpen: (id: string) => void;
   onDelete?: (id: string) => void;
 }) {
@@ -30,7 +33,7 @@ export function FolderCard({
   return (
     <Tap
       onPress={() => onOpen(folder.id)}
-      style={styles.card}
+      style={[styles.card, shaded && styles.cardShaded]}
       accessibilityLabel={`Open ${folder.name}`}>
       <View style={styles.topRow}>
         <FolderTile color={color} />
@@ -74,6 +77,9 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: C.border,
     overflow: 'hidden',
+  },
+  cardShaded: {
+    backgroundColor: C.cardAlt,
   },
   topRow: {
     flexDirection: 'row',
