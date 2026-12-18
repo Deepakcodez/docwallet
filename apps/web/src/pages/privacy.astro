@@ -1,0 +1,160 @@
+---
+import Layout from '../layouts/Layout.astro';
+import LegalShell from '../components/LegalShell.astro';
+---
+
+<Layout
+  title="Privacy policy · DocWallet"
+  description="How DocWallet handles your documents and data: local-only storage, no account, no cloud, no tracking."
+>
+  <LegalShell
+    title="Privacy policy"
+    updated="Last updated: December 13, 2026 · Applies to DocWallet for Android and iOS"
+    intro="DocWallet is a private document keeper. This policy explains what the app does with your information in plain language. The short version: your documents stay on your device, and we do not collect them."
+  >
+    <ul slot="toc">
+      <li><a href="#overview">Overview</a></li>
+      <li><a href="#what-we-store">What the app stores</a></li>
+      <li><a href="#permissions">Device permissions</a></li>
+      <li><a href="#when-data-leaves">When data leaves the device</a></li>
+      <li><a href="#retention">Storage and deletion</a></li>
+      <li><a href="#backups">Device backups</a></li>
+      <li><a href="#children">Children</a></li>
+      <li><a href="#third-parties">Third-party services</a></li>
+      <li><a href="#choices">Your choices</a></li>
+      <li><a href="#changes">Changes to this policy</a></li>
+      <li><a href="#contact">Contact</a></li>
+    </ul>
+
+    <div class="prose">
+      <blockquote>
+        <strong>In one sentence:</strong> DocWallet has no account system, no cloud sync and no
+        analytics. Your documents are copied into the app’s private storage on your device, and
+        they leave only when you choose to share or export them.
+      </blockquote>
+
+      <h2 id="overview">1. Overview</h2>
+      <p>
+        This policy covers the DocWallet mobile app for Android and iOS and the DocWallet
+        website. It does not cover the Google Play Store, the Apple App Store, or any other app
+        you share a document with. Those services have their own privacy policies.
+      </p>
+      <p>
+        By using DocWallet, you agree to the handling of information described here. If you do
+        not agree, please do not use the app.
+      </p>
+
+      <h2 id="what-we-store">2. What the app stores</h2>
+      <p>
+        DocWallet stores data locally, in the app’s private documents directory. That data is:
+      </p>
+      <ul>
+        <li>
+          <strong>Your documents</strong> — private copies of the photos, videos, PDFs and other
+          files you import.
+        </li>
+        <li>
+          <strong>A small index</strong> — a JSON file containing your folder names, document
+          titles, file names and the onboarding flag.
+        </li>
+      </ul>
+      <p>
+        We do not collect personal information, and we cannot see the contents of your wallet.
+        There is no sign-up, no profile, no advertising identifier and no usage analytics. The
+        DocWallet website is a static site and does not set cookies or run analytics either.
+      </p>
+
+      <h2 id="permissions">3. Device permissions</h2>
+      <p>DocWallet asks for a permission only when a feature needs it:</p>
+      <ul>
+        <li>
+          <strong>Photos and videos</strong> — to import images and videos you choose from your
+          gallery.
+        </li>
+        <li>
+          <strong>Camera</strong> — to scan or capture a document. Microphone access is not
+          requested.
+        </li>
+        <li>
+          <strong>Files</strong> — the system file picker lets you choose a document. The app
+          receives only the file you pick; it does not get broad access to your storage.
+        </li>
+        <li>
+          <strong>Share sheet</strong> — when you tap Share or Save a copy, the system sheet lets
+          you send the file to an app you choose.
+        </li>
+      </ul>
+      <p>
+        You can deny or revoke permissions at any time in your device settings. Some features may
+        stop working without the matching permission, but the rest of the app keeps working.
+      </p>
+
+      <h2 id="when-data-leaves">4. When data leaves the device</h2>
+      <p>DocWallet does not upload your documents to us or to a cloud service. Data leaves the device only when:</p>
+      <ul>
+        <li>
+          <strong>You share or export a document</strong> through the system share sheet or file
+          saver. The receiving app and its privacy policy then apply.
+        </li>
+        <li>
+          <strong>Your operating system backs up app data</strong> or syncs it to your own
+          accounts, depending on your device settings. See <a href="#backups">Device backups</a>.
+        </li>
+      </ul>
+
+      <h2 id="retention">5. Storage and deletion</h2>
+      <ul>
+        <li>Documents stay until you delete them in the app or uninstall the app.</li>
+        <li>Deleting a document deletes its private copy from the app’s storage.</li>
+        <li>Deleting a folder does not delete its documents; they move to the <em>Other</em> folder.</li>
+        <li>Uninstalling DocWallet removes its sandbox, including every stored copy.</li>
+      </ul>
+      <p>
+        Because there is no account, there is nothing for us to delete on a server. If you need a
+        document later, export it before uninstalling or resetting the device.
+      </p>
+
+      <h2 id="backups">6. Device backups</h2>
+      <p>
+        Depending on your operating system and settings, your device may include app data in a
+        backup to your own cloud account (for example, Android backup or iCloud backup). That
+        backup is controlled by you and your platform provider, not by DocWallet. You can turn it
+        off in your device settings.
+      </p>
+
+      <h2 id="children">7. Children</h2>
+      <p>
+        DocWallet is not directed to children under 13, and we do not knowingly collect
+        information from anyone. If you believe a child has used the app, remember that all data
+        stays on the device and can be removed by deleting the app.
+      </p>
+
+      <h2 id="third-parties">8. Third-party services</h2>
+      <p>
+        DocWallet is distributed through the Apple App Store and Google Play. Those stores
+        process downloads and may collect their own information under their privacy policies.
+        The app itself does not include third-party analytics, advertising or tracking SDKs.
+      </p>
+
+      <h2 id="choices">9. Your choices</h2>
+      <ul>
+        <li>Delete individual documents or folders directly in the app.</li>
+        <li>Export or share documents you want to keep.</li>
+        <li>Revoke photo, camera or file permissions in system settings.</li>
+        <li>Uninstall the app to remove its local storage.</li>
+      </ul>
+
+      <h2 id="changes">10. Changes to this policy</h2>
+      <p>
+        We may update this policy when the app changes. The latest version will always be on
+        this page with a new date. Material changes will be reflected in the app or on this
+        website.
+      </p>
+
+      <h2 id="contact">11. Contact</h2>
+      <p>
+        Questions about privacy? Email <a href="mailto:privacy@docwallet.app">privacy@docwallet.app</a>.
+      </p>
+    </div>
+  </LegalShell>
+</Layout>

@@ -1,0 +1,14 @@
+packages:
+  - "apps/*"
+  - "packages/*"
+minimumReleaseAgeExclude:
+  - '@expo/config-plugins@59.0.3'
+  - '@expo/image-utils@0.13.1'
+  - '@expo/plist@0.11.1'
+  - expo-constants@59.0.1
+  - expo-file-system@59.0.3
+  - expo-image@59.0.3
+  - expo-linking@59.0.1
+  - expo-router@59.0.4
+  - expo-sharing@59.0.3
+  - expo-splash-screen@59.0.3

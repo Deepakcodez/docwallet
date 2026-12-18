@@ -1,0 +1,773 @@
+---
+import Layout from '../layouts/Layout.astro';
+
+const assets = [
+  { asset: 'App name', spec: '30 characters max', note: '“DocWallet” uses 9.' },
+  { asset: 'Short description', spec: '80 characters max', note: 'The line shown in search and cards.' },
+  { asset: 'Full description', spec: '4,000 characters max', note: 'Explain local-only storage, folders and file types.' },
+  { asset: 'App icon', spec: '512 × 512 PNG', note: '32-bit PNG, no rounded corners required.' },
+  { asset: 'Feature graphic', spec: '1024 × 500 PNG or JPEG', note: 'Shown at the top of the listing.' },
+  { asset: 'Phone screenshots', spec: '2–8 images, 16:9 or 9:16', note: 'At least 1080 px on the shorter side.' },
+  { asset: 'Tablet screenshots', spec: 'Optional', note: 'Needed if you want tablet-optimised placement.' },
+  { asset: 'Promo video', spec: 'Optional', note: 'A YouTube URL.' },
+];
+
+const dataSafety = [
+  { question: 'Does the app collect or share required user data?', answer: 'No. Select “No” for collection and sharing.' },
+  { question: 'Data types collected', answer: 'None.' },
+  { question: 'Data types shared', answer: 'None.' },
+  { question: 'Is data encrypted in transit?', answer: 'Not applicable — no data is sent off the device by the app.' },
+  { question: 'Can users request data deletion?', answer: 'Documents can be deleted in the app, and uninstalling removes everything. There is no account to delete.' },
+  { question: 'Does the app use an advertising ID?', answer: 'No.' },
+  { question: 'Independent security review', answer: 'No, unless you have one performed.' },
+  { question: 'Account creation', answer: 'No account is required.' },
+];
+
+const permissions = [
+  { permission: 'Photos / videos', why: 'Import images and videos from the gallery.', note: 'Explain the copy-on-import behaviour when asked.' },
+  { permission: 'Camera', why: 'Scan or capture a document.', note: 'Microphone is explicitly not requested in app.json.' },
+  { permission: 'Files / document picker', why: 'Choose a PDF or any other file.', note: 'Uses the system picker; no broad storage access.' },
+  { permission: 'Share sheet', why: 'Send or save a copy of a document.', note: 'Only runs when the user taps Share.' },
+  { permission: 'Internet', why: 'Included by the Expo/Android runtime.', note: 'The app does not upload documents; say so plainly in your policy.' },
+];
+---
+
+<Layout
+  title="Play Store checklist · DocWallet"
+  description="A practical checklist for publishing the DocWallet Expo app on Google Play: developer account, AAB, store listing, data safety, permissions, testing and rollout."
+>
+  <section class="guide-hero">
+    <div class="container">
+      <p class="eyebrow">Launch guide</p>
+      <h1>Ship DocWallet to Google Play.</h1>
+      <p class="guide-intro">
+        A practical, DocWallet-specific checklist for taking the Expo app in
+        <code>apps/mobile</code> from a working build to a public Play Store listing.
+      </p>
+      <div class="guide-facts">
+        <span>Package <code>com.docwallet.app</code></span>
+        <span>Expo SDK 58</span>
+        <span>Version 1.0.0</span>
+        <span>No account · no data collection</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="guide-body">
+    <div class="container guide-grid">
+      <aside class="guide-side">
+        <p class="side-title">Checklist</p>
+        <ol>
+          <li><a href="#account">Developer account</a></li>
+          <li><a href="#build">Release build</a></li>
+          <li><a href="#listing">Store listing</a></li>
+          <li><a href="#declarations">Declarations</a></li>
+          <li><a href="#data-safety">Data safety</a></li>
+          <li><a href="#permissions">Permissions</a></li>
+          <li><a href="#testing">Testing</a></li>
+          <li><a href="#rollout">Rollout</a></li>
+          <li><a href="#website">Before publishing</a></li>
+          <li><a href="#links">Official links</a></li>
+        </ol>
+        <p class="side-note">
+          Play requirements change often. Treat this as a map, then confirm the current rules in
+          Play Console.
+        </p>
+      </aside>
+
+      <div class="guide-content">
+        <section class="guide-section" id="account">
+          <div class="guide-head">
+            <span class="guide-num">01</span>
+            <div>
+              <h2>Set up your developer account</h2>
+              <p>One account unlocks every listing you publish.</p>
+            </div>
+          </div>
+          <div class="checks">
+            <label class="check"><input type="checkbox" /><span><strong>Create a Google Play Developer account</strong><small>Sign in at play.google.com/console with the Google account you want to keep long term.</small></span></label>
+            <label class="check"><input type="checkbox" /><span><strong>Pay the one-time registration fee</strong><small>Google charges a one-time developer registration fee (currently US$25).</small></span></label>
+            <label class="check"><input type="checkbox" /><span><strong>Complete identity verification</strong><small>Personal and organisation accounts both need identity checks before you can publish.</small></span></label>
+            <label class="check"><input type="checkbox" /><span><strong>Add a payments profile</strong><small>Only needed if you charge for the app, use paid Google services, or sell in-app items.</small></span></label>
+            <label class="check"><input type="checkbox" /><span><strong>Accept the Developer Distribution Agreement and Play policies</strong><small>Read the Developer Program Policy once before you build the listing.</small></span></label>
+          </div>
+          <p class="callout">
+            <strong>New personal accounts:</strong> Google has required a closed test with real
+            testers before production access at times. The exact tester count has changed more
+            than once, so check the current requirement in Play Console instead of trusting a
+            blog post.
+          </p>
+        </section>
+
+        <section class="guide-section" id="build">
+          <div class="guide-head">
+            <span class="guide-num">02</span>
+            <div>
+              <h2>Prepare the release build</h2>
+              <p>Play takes an Android App Bundle (AAB), signed and versioned.</p>
+            </div>
+          </div>
+          <div class="checks">
+            <label class="check"><input type="checkbox" /><span><strong>Confirm app.json</strong><small>Name DocWallet, slug docwallet, version 1.0.0, Android package <code>com.docwallet.app</code>, adaptive icon and splash.</small></span></label>
+            <label class="check"><input type="checkbox" /><span><strong>Remove permissions the app does not use</strong><small>The microphone is already disabled for the image picker. Keep it that way.</small></span></label>
+            <label class="check"><input type="checkbox" /><span><strong>Regenerate native code after config changes</strong><small>Run <code>npx expo prebuild --clean</code> only when native config or plugins changed.</small></span></label>
+            <label class="check"><input type="checkbox" /><span><strong>Run the pre-flight checks</strong><small><code>npx expo-doctor</code>, <code>npx tsc --noEmit</code> and <code>npx expo lint</code>. The mobile app currently passes typecheck and lint.</small></span></label>
+            <label class="check"><input type="checkbox" /><span><strong>Build the AAB</strong><small>Use a production profile with EAS Build. AAB is mandatory for new apps on Play.</small></span></label>
+            <label class="check"><input type="checkbox" /><span><strong>Turn on Play App Signing and back up your upload key</strong><small>Losing the upload keystore means a painful reset with Google support.</small></span></label>
+            <label class="check"><input type="checkbox" /><span><strong>Bump versionCode for every upload</strong><small>Set <code>autoIncrement</code> in eas.json, or raise it manually. versionName can stay 1.0.0.</small></span></label>
+            <label class="check"><input type="checkbox" /><span><strong>Check the target API level</strong><small>Google raises the required targetSdk every year. Confirm the current value in Play Console.</small></span></label>
+          </div>
+          <div class="code-card">
+            <span class="code-label">From apps/mobile</span>
+            <pre><code>npx expo-doctor
+npx tsc --noEmit
+npx expo lint
+
+# only if native config changed
+npx expo prebuild --clean
+
+# build the AAB
+npx eas-cli@latest build --platform android --profile production</code></pre>
+          </div>
+        </section>
+
+        <section class="guide-section" id="listing">
+          <div class="guide-head">
+            <span class="guide-num">03</span>
+            <div>
+              <h2>Build the store listing</h2>
+              <p>Copy, icon, graphic and screenshots. This is what people judge in three seconds.</p>
+            </div>
+          </div>
+          <div class="checks">
+            <label class="check"><input type="checkbox" /><span><strong>Write the app name</strong><small>DocWallet. No keyword stuffing.</small></span></label>
+            <label class="check"><input type="checkbox" /><span><strong>Write the short description</strong><small>Example: “A private wallet for IDs, passports, bills, PDFs and photos.”</small></span></label>
+            <label class="check"><input type="checkbox" /><span><strong>Write the full description</strong><small>Lead with local-only storage, then folders, file types, search, share and export. Be accurate.</small></span></label>
+            <label class="check"><input type="checkbox" /><span><strong>Export the icon and feature graphic</strong><small>Use the real DocWallet mark, not a mockup.</small></span></label>
+            <label class="check"><input type="checkbox" /><span><strong>Take 2–8 real screenshots</strong><small>Home, folder grid, document preview, onboarding. Crop to 16:9 or 9:16.</small></span></label>
+            <label class="check"><input type="checkbox" /><span><strong>Pick a category and tags</strong><small>Productivity is the closest fit for a document wallet.</small></span></label>
+            <label class="check"><input type="checkbox" /><span><strong>Add contact details</strong><small>Support email and website. Use a real address you monitor.</small></span></label>
+          </div>
+          <div class="table-wrap">
+            <table class="guide-table">
+              <thead><tr><th>Asset</th><th>Spec</th><th>Note</th></tr></thead>
+              <tbody>
+                {assets.map((item) => (
+                  <tr><td>{item.asset}</td><td>{item.spec}</td><td>{item.note}</td></tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="guide-section" id="declarations">
+          <div class="guide-head">
+            <span class="guide-num">04</span>
+            <div>
+              <h2>Complete the content declarations</h2>
+              <p>These forms are where most first submissions get stuck.</p>
+            </div>
+          </div>
+          <div class="checks">
+            <label class="check"><input type="checkbox" /><span><strong>Add the privacy policy URL</strong><small>Publish this site and use its <code>/privacy</code> page. It must be public and not a PDF.</small></span></label>
+            <label class="check"><input type="checkbox" /><span><strong>App access</strong><small>DocWallet has no login, so choose “All functionality is available without special access”.</small></span></label>
+            <label class="check"><input type="checkbox" /><span><strong>Ads declaration</strong><small>No ads.</small></span></label>
+            <label class="check"><input type="checkbox" /><span><strong>Content rating questionnaire</strong><small>Complete the IARC questionnaire honestly. It covers violence, user content and more.</small></span></label>
+            <label class="check"><input type="checkbox" /><span><strong>Target audience</strong><small>Personal documents mean this is not a children’s app. Pick an adult audience and avoid the Families programme unless you really need it.</small></span></label>
+            <label class="check"><input type="checkbox" /><span><strong>Special app types</strong><small>News, COVID, government, financial features and health apps are all “No” for DocWallet.</small></span></label>
+            <label class="check"><input type="checkbox" /><span><strong>Data safety form</strong><small>Answer it for the actual shipped app, not your plans. See the suggested answers below.</small></span></label>
+            <label class="check"><input type="checkbox" /><span><strong>Advertising ID</strong><small>Declare that the app does not use one.</small></span></label>
+          </div>
+        </section>
+
+        <section class="guide-section" id="data-safety">
+          <div class="guide-head">
+            <span class="guide-num">05</span>
+            <div>
+              <h2>Data safety answers for DocWallet</h2>
+              <p>The app is local-first, which makes this form unusually short.</p>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="guide-table">
+              <thead><tr><th>Question</th><th>Suggested answer</th></tr></thead>
+              <tbody>
+                {dataSafety.map((row) => (
+                  <tr><td>{row.question}</td><td>{row.answer}</td></tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p class="callout">
+            If you later add crash reporting, analytics, ads or cloud sync, update the form
+            <em>before</em> shipping that build. The declaration must match the app.
+          </p>
+        </section>
+
+        <section class="guide-section" id="permissions">
+          <div class="guide-head">
+            <span class="guide-num">06</span>
+            <div>
+              <h2>Permissions, explained</h2>
+              <p>Ask only for what a feature needs, and say why in the listing and policy.</p>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="guide-table">
+              <thead><tr><th>Permission</th><th>Why DocWallet uses it</th><th>Note</th></tr></thead>
+              <tbody>
+                {permissions.map((row) => (
+                  <tr><td>{row.permission}</td><td>{row.why}</td><td>{row.note}</td></tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <ul class="plain-list">
+            <li>Do not request <code>MANAGE_EXTERNAL_STORAGE</code>. The system picker is enough.</li>
+            <li>Prefer the Android photo picker on Android 13+ if the picker library supports it.</li>
+            <li>Never request location, contacts, SMS, call logs or microphone access for this app.</li>
+            <li>Add a privacy policy link inside the app as well as the listing.</li>
+          </ul>
+        </section>
+
+        <section class="guide-section" id="testing">
+          <div class="guide-head">
+            <span class="guide-num">07</span>
+            <div>
+              <h2>Test before you publish</h2>
+              <p>Internal testing is free, fast, and catches the embarrassing bugs.</p>
+            </div>
+          </div>
+          <div class="checks">
+            <label class="check"><input type="checkbox" /><span><strong>Upload to internal testing first</strong><small>Install from the Play link on a real device, not just an emulator.</small></span></label>
+            <label class="check"><input type="checkbox" /><span><strong>Test every import path</strong><small>Gallery image, camera capture, video, PDF and an arbitrary file from the picker.</small></span></label>
+            <label class="check"><input type="checkbox" /><span><strong>Test every document action</strong><small>Rename, move, share, save a copy, delete, and deleting a folder.</small></span></label>
+            <label class="check"><input type="checkbox" /><span><strong>Test the edge cases</strong><small>Large files, low storage, denied permissions, reinstall, and a device restart.</small></span></label>
+            <label class="check"><input type="checkbox" /><span><strong>Run a closed test if Play requires it</strong><small>Invite real testers, collect feedback, and keep them for the full required period.</small></span></label>
+          </div>
+        </section>
+
+        <section class="guide-section" id="rollout">
+          <div class="guide-head">
+            <span class="guide-num">08</span>
+            <div>
+              <h2>Roll out</h2>
+              <p>Upload, review, then release gradually.</p>
+            </div>
+          </div>
+          <div class="checks">
+            <label class="check"><input type="checkbox" /><span><strong>Create the production release</strong><small>Upload the AAB, write release notes, and confirm the version code is new.</small></span></label>
+            <label class="check"><input type="checkbox" /><span><strong>Submit for review</strong><small>First reviews can take several days. Policy rejections are usually fixable.</small></span></label>
+            <label class="check"><input type="checkbox" /><span><strong>Use a staged rollout</strong><small>Start at 10–20%, watch crashes and reviews, then go to 100%.</small></span></label>
+            <label class="check"><input type="checkbox" /><span><strong>Ship updates with EAS Submit</strong><small>Keep the versionCode increment habit forever.</small></span></label>
+          </div>
+          <div class="code-card">
+            <span class="code-label">Submit the AAB</span>
+            <pre><code>npx eas-cli@latest submit --platform android</code></pre>
+          </div>
+        </section>
+
+        <section class="guide-section" id="website">
+          <div class="guide-head">
+            <span class="guide-num">09</span>
+            <div>
+              <h2>Before this website goes live</h2>
+              <p>A few placeholders are intentionally obvious in the code.</p>
+            </div>
+          </div>
+          <div class="checks">
+            <label class="check"><input type="checkbox" /><span><strong>Replace the placeholder emails</strong><small><code>privacy@docwallet.app</code> and <code>support@docwallet.app</code> appear in the legal pages.</small></span></label>
+            <label class="check"><input type="checkbox" /><span><strong>Add the real domain to astro.config.mjs</strong><small>Set <code>site</code> so canonical URLs are generated.</small></span></label>
+            <label class="check"><input type="checkbox" /><span><strong>Host the privacy policy at a stable URL</strong><small>Play Console needs a public, non-editable page. This site’s <code>/privacy</code> route is ready.</small></span></label>
+            <label class="check"><input type="checkbox" /><span><strong>Link the policy and terms in the app</strong><small>Onboarding or a settings screen is enough.</small></span></label>
+            <label class="check"><input type="checkbox" /><span><strong>Swap in the real Play Store URL</strong><small>The marketing buttons currently point at the future <code>com.docwallet.app</code> listing.</small></span></label>
+          </div>
+        </section>
+
+        <section class="guide-section" id="links">
+          <div class="guide-head">
+            <span class="guide-num">10</span>
+            <div>
+              <h2>Official links</h2>
+              <p>When in doubt, the source wins over this guide.</p>
+            </div>
+          </div>
+          <ul class="link-list">
+            <li><a href="https://play.google.com/console" rel="noopener">Google Play Console <span>↗</span></a></li>
+            <li><a href="https://play.google.com/about/developer-content-policy/" rel="noopener">Developer Program Policy <span>↗</span></a></li>
+            <li><a href="https://support.google.com/googleplay/android-developer/answer/10787469" rel="noopener">Data safety form <span>↗</span></a></li>
+            <li><a href="https://support.google.com/googleplay/android-developer/answer/9866151" rel="noopener">Store listing asset specs <span>↗</span></a></li>
+            <li><a href="https://support.google.com/googleplay/android-developer/answer/11926878" rel="noopener">Target API level requirements <span>↗</span></a></li>
+            <li><a href="https://docs.expo.dev/build/introduction/" rel="noopener">Expo: builds with EAS <span>↗</span></a></li>
+            <li><a href="https://docs.expo.dev/submit/android/" rel="noopener">Expo: submit to Google Play <span>↗</span></a></li>
+          </ul>
+          <p class="disclaimer">
+            This guide is practical information, not legal advice. Google’s requirements change;
+            confirm the current rules in Play Console before submitting.
+          </p>
+        </section>
+      </div>
+    </div>
+  </section>
+</Layout>
+
+<style>
+  .guide-hero {
+    padding: 70px 0 42px;
+  }
+
+  .guide-hero h1 {
+    max-width: 760px;
+    font-size: clamp(38px, 6vw, 64px);
+    letter-spacing: -0.045em;
+  }
+
+  .guide-intro {
+    max-width: 660px;
+    margin-top: 20px;
+    color: var(--muted-2);
+    font-size: 16px;
+    line-height: 1.7;
+  }
+
+  .guide-intro code,
+  .guide-facts code,
+  .check code,
+  .plain-list code {
+    padding: 2px 6px;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: rgba(255, 255, 255, 0.04);
+    color: var(--accent-2);
+    font-family: var(--mono);
+    font-size: 0.86em;
+  }
+
+  .guide-facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 24px;
+  }
+
+  .guide-facts span {
+    padding: 6px 12px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.025);
+    color: var(--muted);
+    font-size: 11.5px;
+    font-weight: 650;
+  }
+
+  .guide-body {
+    padding-bottom: 100px;
+  }
+
+  .guide-grid {
+    display: grid;
+    grid-template-columns: 230px minmax(0, 1fr);
+    align-items: start;
+    gap: 56px;
+    padding-top: 30px;
+    border-top: 1px solid var(--line);
+  }
+
+  .guide-side {
+    position: sticky;
+    top: 98px;
+  }
+
+  .side-title {
+    margin-bottom: 12px;
+    color: var(--text);
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+  }
+
+  .guide-side ol {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    counter-reset: side;
+  }
+
+  .guide-side li {
+    counter-increment: side;
+  }
+
+  .guide-side a {
+    display: flex;
+    align-items: baseline;
+    gap: 9px;
+    padding: 6px 0;
+    color: var(--muted);
+    font-size: 13px;
+    transition: color 0.16s ease;
+  }
+
+  .guide-side a::before {
+    content: counter(side, decimal-leading-zero);
+    color: rgba(139, 151, 168, 0.55);
+    font-family: var(--mono);
+    font-size: 9.5px;
+    letter-spacing: 0.06em;
+  }
+
+  .guide-side a:hover {
+    color: var(--accent);
+  }
+
+  .side-note {
+    margin-top: 18px;
+    padding: 12px 14px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: rgba(255, 184, 77, 0.05);
+    color: var(--muted);
+    font-size: 11.5px;
+    line-height: 1.55;
+  }
+
+  .guide-content {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    min-width: 0;
+  }
+
+  .guide-section {
+    padding: clamp(22px, 3.4vw, 34px);
+    border: 1px solid var(--line);
+    border-radius: 22px;
+    background:
+      linear-gradient(180deg, rgba(255, 255, 255, 0.028), transparent 35%),
+      var(--card);
+    scroll-margin-top: 100px;
+  }
+
+  .guide-head {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    margin-bottom: 22px;
+  }
+
+  .guide-num {
+    flex: none;
+    padding-top: 3px;
+    color: var(--accent);
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+  }
+
+  .guide-head h2 {
+    font-size: clamp(21px, 2.6vw, 27px);
+    letter-spacing: -0.025em;
+  }
+
+  .guide-head p {
+    margin-top: 6px;
+    color: var(--muted);
+    font-size: 13.5px;
+    line-height: 1.6;
+  }
+
+  .checks {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+
+  .check {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 11px 13px;
+    border: 1px solid var(--line);
+    border-radius: 11px;
+    background: rgba(255, 255, 255, 0.018);
+    cursor: pointer;
+    transition:
+      border-color 0.16s ease,
+      background 0.16s ease,
+      opacity 0.16s ease;
+  }
+
+  .check:hover {
+    border-color: var(--line-strong);
+    background: rgba(255, 255, 255, 0.035);
+  }
+
+  .check input {
+    display: grid;
+    place-content: center;
+    flex: none;
+    width: 17px;
+    height: 17px;
+    margin: 2px 0 0;
+    border: 1.5px solid var(--line-strong);
+    border-radius: 5px;
+    appearance: none;
+    background: transparent;
+    cursor: pointer;
+    transition:
+      background 0.14s ease,
+      border-color 0.14s ease;
+  }
+
+  .check input::before {
+    content: "";
+    width: 9px;
+    height: 9px;
+    background: var(--accent-ink);
+    clip-path: polygon(14% 52%, 0 66%, 38% 100%, 100% 20%, 85% 8%, 36% 74%);
+    transform: scale(0);
+    transition: transform 0.14s ease;
+  }
+
+  .check input:checked {
+    border-color: var(--accent);
+    background: var(--accent);
+  }
+
+  .check input:checked::before {
+    transform: scale(1);
+  }
+
+  .check:has(input:checked) {
+    opacity: 0.62;
+    border-color: rgba(255, 184, 77, 0.22);
+  }
+
+  .check:has(input:checked) strong {
+    text-decoration: line-through;
+    text-decoration-color: rgba(255, 184, 77, 0.5);
+  }
+
+  .check span {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+
+  .check strong {
+    color: var(--text);
+    font-size: 13.5px;
+    font-weight: 650;
+    line-height: 1.45;
+  }
+
+  .check small {
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.55;
+  }
+
+  .callout {
+    margin-top: 16px;
+    padding: 13px 15px;
+    border-left: 2px solid var(--accent);
+    border-radius: 0 10px 10px 0;
+    background: rgba(255, 184, 77, 0.06);
+    color: var(--muted);
+    font-size: 12.5px;
+    line-height: 1.6;
+  }
+
+  .callout strong {
+    color: var(--text);
+  }
+
+  .table-wrap {
+    overflow-x: auto;
+    margin-top: 18px;
+    border: 1px solid var(--line);
+    border-radius: 13px;
+  }
+
+  .guide-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12.5px;
+    min-width: 560px;
+  }
+
+  .guide-table th,
+  .guide-table td {
+    padding: 10px 13px;
+    border-bottom: 1px solid var(--line);
+    text-align: left;
+    vertical-align: top;
+  }
+
+  .guide-table th {
+    background: rgba(255, 255, 255, 0.04);
+    color: var(--text);
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  .guide-table td {
+    color: var(--muted-2);
+    line-height: 1.5;
+  }
+
+  .guide-table td:first-child {
+    color: var(--text);
+    font-weight: 600;
+  }
+
+  .guide-table tr:last-child td {
+    border-bottom: 0;
+  }
+
+  .code-card {
+    margin-top: 18px;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-radius: 13px;
+    background: #07090c;
+  }
+
+  .code-label {
+    display: block;
+    padding: 9px 14px;
+    border-bottom: 1px solid var(--line);
+    color: var(--muted);
+    font-family: var(--mono);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .code-card pre {
+    overflow-x: auto;
+    margin: 0;
+    padding: 16px;
+    color: #d8e0eb;
+    font-family: var(--mono);
+    font-size: 12.5px;
+    line-height: 1.75;
+  }
+
+  .plain-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin: 18px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .plain-list li {
+    position: relative;
+    padding: 10px 13px 10px 34px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.018);
+    color: var(--muted-2);
+    font-size: 12.5px;
+    line-height: 1.55;
+  }
+
+  .plain-list li::before {
+    content: "";
+    position: absolute;
+    top: 16px;
+    left: 14px;
+    width: 7px;
+    height: 7px;
+    border-radius: 999px;
+    background: var(--accent);
+    box-shadow: 0 0 10px rgba(255, 184, 77, 0.7);
+  }
+
+  .link-list {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .link-list a {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 14px;
+    border: 1px solid var(--line);
+    border-radius: 11px;
+    background: rgba(255, 255, 255, 0.018);
+    color: var(--muted-2);
+    font-size: 12.5px;
+    font-weight: 600;
+    transition:
+      border-color 0.16s ease,
+      color 0.16s ease,
+      background 0.16s ease;
+  }
+
+  .link-list a:hover {
+    border-color: rgba(255, 184, 77, 0.4);
+    background: rgba(255, 184, 77, 0.06);
+    color: var(--text);
+  }
+
+  .link-list span {
+    color: var(--accent);
+  }
+
+  .disclaimer {
+    margin-top: 18px;
+    color: var(--muted);
+    font-size: 11.5px;
+    line-height: 1.6;
+  }
+
+  @media (max-width: 980px) {
+    .guide-grid {
+      grid-template-columns: 1fr;
+      gap: 30px;
+    }
+
+    .guide-side {
+      position: static;
+      padding: 16px 18px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.02);
+    }
+
+    .guide-side ol {
+      flex-direction: row;
+      flex-wrap: wrap;
+      column-gap: 18px;
+    }
+  }
+
+  @media (max-width: 620px) {
+    .guide-hero {
+      padding-top: 46px;
+    }
+
+    .link-list {
+      grid-template-columns: 1fr;
+    }
+
+    .guide-head {
+      gap: 10px;
+    }
+  }
+</style>
