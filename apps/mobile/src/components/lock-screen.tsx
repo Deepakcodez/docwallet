@@ -107,7 +107,7 @@ export function LockScreen() {
       ]}>
       <View style={styles.middle}>
         <Image
-          source={require('../../assets/androi_icons/playstore-icon.png')}
+          source={require('../../assets/images/icon.png')}
           style={styles.logo}
           contentFit="cover"
         />
