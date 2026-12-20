@@ -297,7 +297,9 @@ const styles = StyleSheet.create({
     paddingHorizontal: 18,
     paddingVertical: 10,
     borderRadius: 999,
-    borderWidth: 1,
+    borderLeftWidth: 1,
+    borderRightWidth: 1,
+    borderTopWidth: 1,
     borderColor: C.border,
     backgroundColor: C.card,
     color: C.text,
@@ -306,9 +308,16 @@ const styles = StyleSheet.create({
   createButton: {
     paddingHorizontal: 20,
     justifyContent: 'center',
+    paddingBottom: 1.5,
     borderRadius: 999,
     backgroundColor: C.accent,
+    experimental_backgroundImage: `linear-gradient(0deg, ${C.accent} 0%, ${C.accentD} 100%)`,
+    borderLeftWidth: 1.5,
+    borderRightWidth: 1.5,
+    borderTopWidth: 1.5,
+    borderColor: C.accent,
     overflow: 'hidden',
+
   },
   createButtonText: {
     color: C.accentText,

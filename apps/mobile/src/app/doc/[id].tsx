@@ -1,16 +1,18 @@
 import { Image } from 'expo-image';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { Alert, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Tap } from '@/components/tap';
+import { ConfirmModal } from '@/components/confirm-modal';
 import { Menu } from '@/components/menu';
 import { Icon } from '@/components/icon';
 import { previewDocument, saveDocument, shareDocument } from '@/lib/export';
 import { fileBadge, formatDate, formatSize } from '@/lib/store';
 import { C } from '@/theme';
 import { useWallet } from '@/wallet/wallet-context';
+import BackButton from '@/components/back-button';
 
 function messageOf(error: unknown, fallback: string): string {
   return error instanceof Error && error.message ? error.message : fallback;
@@ -25,6 +27,7 @@ export default function DocDetailScreen() {
   const [busyAction, setBusyAction] = useState<string | undefined>();
   const [message, setMessage] = useState<string | undefined>();
   const [error, setError] = useState<string | undefined>();
+  const [confirmingDelete, setConfirmingDelete] = useState(false);
 
   if (!doc) {
     return (
@@ -86,19 +89,7 @@ export default function DocDetailScreen() {
     void onPreview();
   };
 
-  const onDelete = () => {
-    Alert.alert(`Delete “${doc.title}”?`, 'The private copy on this device will be deleted.', [
-      { text: 'Cancel', style: 'cancel' },
-      {
-        text: 'Delete',
-        style: 'destructive',
-        onPress: () => {
-          wallet.deleteDoc(doc);
-          router.back();
-        },
-      },
-    ]);
-  };
+  const onDelete = () => setConfirmingDelete(true);
 
   return (
     <SafeAreaView style={styles.safe} edges={['top']}>
@@ -107,12 +98,7 @@ export default function DocDetailScreen() {
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-          <Tap onPress={() => router.back()} style={{ height: 50, width: 50, borderRadius: 100 }}>
-            <View style={{ padding: 8, backgroundColor: C.card, width: 50, height: 50, alignItems: 'center', justifyContent: 'center', borderRadius: 100 }}>
-              <Icon name="back" size={20} color={C.text} />
-            </View>
-          </Tap>
-
+          <BackButton />
         </View>
 
         <Tap
@@ -226,6 +212,18 @@ export default function DocDetailScreen() {
           <Text style={styles.deleteText}>Delete copy</Text>
         </Tap>
       </ScrollView >
+
+      <ConfirmModal
+        open={confirmingDelete}
+        title={`Delete “${doc.title}”?`}
+        message="The private copy on this device will be deleted."
+        onCancel={() => setConfirmingDelete(false)}
+        onConfirm={() => {
+          setConfirmingDelete(false);
+          wallet.deleteDoc(doc);
+          router.back();
+        }}
+      />
     </SafeAreaView >
   );
 }
@@ -299,10 +297,16 @@ const styles = StyleSheet.create({
   primary: {
     alignItems: 'center',
     paddingVertical: 13,
-    borderRadius: 999,
-    backgroundColor: C.accent,
+    borderRadius: 19,
+    experimental_backgroundImage: `linear-gradient(0deg, ${C.accent} 0%, ${C.accentD} 100%)`,
     marginBottom: 16,
+    borderLeftWidth: 3,
+    borderRightWidth: 3,
+    borderTopWidth: 3,
+    borderColor: C.accent,
     overflow: 'hidden',
+
+
   },
   primaryText: {
     color: C.accentText,
@@ -395,10 +399,15 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
+    paddingBottom: 16,
     gap: 8,
     paddingVertical: 13,
-    borderRadius: 999,
-    backgroundColor: C.danger,
+    borderRadius: 19,
+    experimental_backgroundImage: `linear-gradient(0deg, ${C.danger} 0%, ${C.dangerD} 100%)`,
+    borderLeftWidth: 3,
+    borderRightWidth: 3,
+    borderTopWidth: 3,
+    borderColor: C.danger,
     overflow: 'hidden',
   },
   deleteText: {

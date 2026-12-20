@@ -1,6 +1,8 @@
-import { Alert, StyleSheet, Text, View } from 'react-native';
+import { useState } from 'react';
+import { StyleSheet, Text, View } from 'react-native';
 import type { DocFolder } from '../lib/store';
 import { C, folderColor } from '../theme';
+import { ConfirmModal } from './confirm-modal';
 import { FolderTile } from './folder-tile';
 import { Icon } from './icon';
 import { Menu } from './menu';
@@ -22,48 +24,56 @@ export function FolderCard({
   onDelete?: (id: string) => void;
 }) {
   const color = folderColor(folder);
-
-  const confirmDelete = () => {
-    if (!onDelete) return;
-    Alert.alert(`Delete “${folder.name}”?`, 'Documents inside move to Other.', [
-      { text: 'Cancel', style: 'cancel' },
-      { text: 'Delete', style: 'destructive', onPress: () => onDelete(folder.id) },
-    ]);
-  };
+  const [confirmingDelete, setConfirmingDelete] = useState(false);
 
   return (
-    <Tap
-      onPress={() => onOpen(folder.id)}
-      style={[styles.card, shaded && styles.cardShaded]}
-      accessibilityLabel={`Open ${folder.name}`}>
-      <View style={styles.topRow}>
-        <FolderTile color={color} />
-        {onDelete ? (
-          <Menu
-            triggerStyle={styles.menuButton}
-            accessibilityLabel={`Options for ${folder.name}`}
-            items={[
-              { id: 'open', title: 'Open folder', icon: 'folder' },
-              { id: 'delete', title: 'Delete folder', icon: 'bin', destructive: true },
-            ]}
-            onSelect={(action) => {
-              if (action === 'open') onOpen(folder.id);
-              if (action === 'delete') confirmDelete();
-            }}>
-            <Icon name="menu" size={20} color={C.muted} />
-          </Menu>
-        ) : null}
-      </View>
+    <>
+      <Tap
+        onPress={() => onOpen(folder.id)}
+        style={[styles.card, shaded && styles.cardShaded]}
+        accessibilityLabel={`Open ${folder.name}`}>
+        <View style={styles.topRow}>
+          <FolderTile color={color} />
+          {onDelete ? (
+            <Menu
+              triggerStyle={styles.menuButton}
+              accessibilityLabel={`Options for ${folder.name}`}
+              items={[
+                { id: 'open', title: 'Open folder', icon: 'folder' },
+                { id: 'delete', title: 'Delete folder', icon: 'bin', destructive: true },
+              ]}
+              onSelect={(action) => {
+                if (action === 'open') onOpen(folder.id);
+                if (action === 'delete') setConfirmingDelete(true);
+              }}>
+              <Icon name="menu" size={20} color={C.muted} />
+            </Menu>
+          ) : null}
+        </View>
 
-      <View style={styles.body}>
-        <Text style={styles.name} numberOfLines={1}>
-          {folder.name}
-        </Text>
-        <Text style={styles.count} numberOfLines={1}>
-          {count} {count === 1 ? 'item' : 'items'}
-        </Text>
-      </View>
-    </Tap>
+        <View style={styles.body}>
+          <Text style={styles.name} numberOfLines={1}>
+            {folder.name}
+          </Text>
+          <Text style={styles.count} numberOfLines={1}>
+            {count} {count === 1 ? 'item' : 'items'}
+          </Text>
+        </View>
+      </Tap>
+
+      {onDelete ? (
+        <ConfirmModal
+          open={confirmingDelete}
+          title={`Delete “${folder.name}”?`}
+          message="Documents inside move to Other."
+          onCancel={() => setConfirmingDelete(false)}
+          onConfirm={() => {
+            setConfirmingDelete(false);
+            onDelete(folder.id);
+          }}
+        />
+      ) : null}
+    </>
   );
 }
 
@@ -72,7 +82,6 @@ const styles = StyleSheet.create({
     flex: 1,
     padding: 16,
     borderRadius: 22,
-    // backgroundColor: C.card,
     experimental_backgroundImage: "linear-gradient(0deg, #3D3D3D  0%,  #2B2B2B 100%)",
     borderLeftWidth: 1,
     borderRightWidth: 1,

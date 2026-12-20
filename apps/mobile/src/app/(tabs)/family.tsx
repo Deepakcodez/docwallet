@@ -1,8 +1,9 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Alert, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { ConfirmModal } from '@/components/confirm-modal';
 import { FolderTile } from '@/components/folder-tile';
 import { Icon } from '@/components/icon';
 import { Menu } from '@/components/menu';
@@ -23,6 +24,7 @@ export default function FamilyScreen() {
   const [memberName, setMemberName] = useState('');
   const [relation, setRelation] = useState('');
   const [notice, setNotice] = useState<string | undefined>();
+  const [pendingDelete, setPendingDelete] = useState<{ id: string; name: string } | null>(null);
 
   const familyFolders = wallet.folders.filter(
     (folder) => folder.members && folder.members.length > 0,
@@ -71,13 +73,6 @@ export default function FamilyScreen() {
     }
     reset();
     setCreating(false);
-  };
-
-  const confirmDelete = (id: string, name: string) => {
-    Alert.alert(`Delete “${name}”?`, 'Documents inside move to Other.', [
-      { text: 'Cancel', style: 'cancel' },
-      { text: 'Delete', style: 'destructive', onPress: () => wallet.deleteFolderById(id) },
-    ]);
   };
 
   const openFolder = (id: string) =>
@@ -215,7 +210,8 @@ export default function FamilyScreen() {
                       ]}
                       onSelect={(action) => {
                         if (action === 'open') openFolder(folder.id);
-                        if (action === 'delete') confirmDelete(folder.id, folder.name);
+                        if (action === 'delete')
+                          setPendingDelete({ id: folder.id, name: folder.name });
                       }}>
                       <Icon name="menu" size={20} color={C.muted} />
                     </Menu>
@@ -241,6 +237,17 @@ export default function FamilyScreen() {
           belongs to; nothing is sent over the network.
         </Text>
       </ScrollView>
+
+      <ConfirmModal
+        open={pendingDelete !== null}
+        title={pendingDelete ? `Delete “${pendingDelete.name}”?` : 'Delete folder?'}
+        message="Documents inside move to Other."
+        onCancel={() => setPendingDelete(null)}
+        onConfirm={() => {
+          if (pendingDelete) wallet.deleteFolderById(pendingDelete.id);
+          setPendingDelete(null);
+        }}
+      />
     </SafeAreaView>
   );
 }

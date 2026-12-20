@@ -1,8 +1,10 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { Alert, FlatList, StyleSheet, Text, View } from 'react-native';
+import { useState } from 'react';
+import { FlatList, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AddFab } from '@/components/add-fab';
+import { ConfirmModal } from '@/components/confirm-modal';
 import { DocCard } from '@/components/doc-card';
 import { EmptyState } from '@/components/empty-state';
 import { FolderTile } from '@/components/folder-tile';
@@ -12,12 +14,14 @@ import { pairRows } from '@/lib/pair-rows';
 import { FALLBACK_FOLDER_ID } from '@/lib/store';
 import { ALL, C, folderColor } from '@/theme';
 import { useWallet } from '@/wallet/wallet-context';
+import BackButton from '@/components/back-button';
 
 /** Documents inside one folder (or every document for ALL). */
 export default function FolderScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const wallet = useWallet();
   const insets = useSafeAreaInsets();
+  const [confirmingDelete, setConfirmingDelete] = useState(false);
 
   const isAll = id === ALL;
   const folder = wallet.folders.find((item) => item.id === id);
@@ -29,29 +33,17 @@ export default function FolderScreen() {
 
   const openDoc = (docId: string) => router.push({ pathname: '/doc/[id]', params: { id: docId } });
 
-  const confirmDeleteFolder = () => {
+  const deleteFolder = () => {
+    setConfirmingDelete(false);
     if (!folder) return;
-    Alert.alert(`Delete “${folder.name}”?`, 'Documents inside move to Other.', [
-      { text: 'Cancel', style: 'cancel' },
-      {
-        text: 'Delete',
-        style: 'destructive',
-        onPress: () => {
-          wallet.deleteFolderById(folder.id);
-          router.back();
-        },
-      },
-    ]);
+    wallet.deleteFolderById(folder.id);
+    router.back();
   };
 
   return (
     <SafeAreaView style={styles.safe} edges={['top']}>
       <View style={{ flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16 , gap : 12}}>
-        <Tap onPress={() => router.back()} style={{ height: 50, width: 50, borderRadius: 100 }}>
-          <View style={{ padding: 8, backgroundColor: C.card, width: 50, height: 50, alignItems: 'center', justifyContent: 'center', borderRadius: 100 }}>
-            <Icon name="back" size={20} color={C.text} />
-          </View>
-        </Tap>
+        <BackButton/>
         <Text style={styles.backText}>Documents</Text>
 
       </View>
@@ -77,7 +69,7 @@ export default function FolderScreen() {
         ) : null}
 
         {!isAll && folder && folder.id !== FALLBACK_FOLDER_ID ? (
-          <Tap onPress={confirmDeleteFolder} style={styles.deleteFolder}>
+          <Tap onPress={() => setConfirmingDelete(true)} style={styles.deleteFolder}>
             <Icon name="bin" size={14} color={C.danger} />
             <Text style={styles.deleteFolderText}>Delete folder · documents move to Other</Text>
           </Tap>
@@ -106,6 +98,14 @@ export default function FolderScreen() {
       />
 
       <AddFab folderId={isAll ? FALLBACK_FOLDER_ID : id} />
+
+      <ConfirmModal
+        open={confirmingDelete}
+        title={folder ? `Delete “${folder.name}”?` : 'Delete folder?'}
+        message="Documents inside move to Other."
+        onCancel={() => setConfirmingDelete(false)}
+        onConfirm={deleteFolder}
+      />
     </SafeAreaView>
   );
 }

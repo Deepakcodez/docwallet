@@ -36,9 +36,15 @@ export function Tap({ style, children, disabled, rippleColor, ...rest }: TapProp
           : undefined
       }
       {...rest}
-      style={[styles.clip, style]}>
+      style={
+        ({ pressed }) => [
+          { transform: [{ scale: pressed ? 0.98 : 1 }] },
+          [styles.clip, style]
+        ]
+      }
+    >
       {children}
-    </Pressable>
+    </Pressable >
   );
 }
 

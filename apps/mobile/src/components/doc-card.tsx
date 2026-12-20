@@ -57,8 +57,7 @@ const styles = StyleSheet.create({
     padding: 10,
     borderRadius: 18,
     backgroundColor: C.card,
-    borderWidth: 1,
-    borderColor: C.border,
+
     overflow: 'hidden',
   },
   thumb: {

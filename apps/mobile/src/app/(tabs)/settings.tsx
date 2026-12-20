@@ -274,7 +274,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingVertical: 13,
     borderRadius: 999,
-    backgroundColor: C.accent,
+    experimental_backgroundImage: `linear-gradient(0deg, ${C.accent} 0%, ${C.accentD} 100%)`,
+    paddingBottom: 16,
+    borderLeftWidth: 3,
+    borderRightWidth: 3,
+    borderTopWidth: 3,
+    borderColor: C.accent,
     overflow: 'hidden',
   },
   primaryText: {

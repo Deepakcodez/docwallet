@@ -5,6 +5,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Icon } from '@/components/icon';
 import { Tap } from '@/components/tap';
 import { C } from '@/theme';
+import BackButton from '@/components/back-button';
 
 const SECTIONS = [
   {
@@ -34,11 +35,7 @@ export default function PrivacyScreen() {
   return (
     <SafeAreaView style={styles.safe} edges={['top']}>
       <View style={styles.header}>
-        <Tap onPress={() => router.back()} style={styles.backButton}>
-          <View style={styles.backCircle}>
-            <Icon name="back" size={20} color={C.text} />
-          </View>
-        </Tap>
+       <BackButton/>
         <Text style={styles.headerTitle}>Privacy policy</Text>
       </View>
 

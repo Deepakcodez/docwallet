@@ -11,8 +11,10 @@ export const C = {
   text: '#f3f6fa',
   muted: '#8b97a8',
   accent: '#ffb84d',
+  accentD: '#FF9F0F',
   accentText: '#241703',
-  danger: '#ff6b6b',
+  danger: '#FF5959',
+  dangerD: '#FF2121',
   success: '#34d399',
 } as const;
 
